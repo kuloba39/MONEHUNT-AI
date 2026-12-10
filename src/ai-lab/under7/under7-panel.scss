@@ -1,0 +1,130 @@
+.under7-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid rgb(148 163 184 / 25%);
+    border-radius: 16px;
+    background: rgb(15 23 42 / 55%);
+    color: #e2e8f0;
+
+    &--empty {
+        color: #94a3b8;
+        font-style: italic;
+    }
+
+    &__summary {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(150px, 1fr)
+        );
+        gap: 12px;
+    }
+
+    &__label {
+        display: block;
+        margin-bottom: 4px;
+        color: #94a3b8;
+        font-size: 0.75rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    &__status {
+        &--wait {
+            color: #fbbf24;
+        }
+
+        &--triggered {
+            color: #86efac;
+        }
+
+        &--trigger_observed_unvalidated {
+            color: #fbbf24;
+        }
+
+        &--unavailable {
+            color: #f87171;
+        }
+
+        &--insufficient_evidence {
+            color: #93c5fd;
+        }
+    }
+
+    &__notice {
+        padding: 10px 14px;
+        border-left: 3px solid #f59e0b;
+        border-radius: 6px;
+        background: rgb(245 158 11 / 8%);
+        color: #fcd34d;
+        font-size: 0.85rem;
+    }
+
+    &__section {
+        h3 {
+            margin: 0 0 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 18px;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+        }
+
+        li + li {
+            margin-top: 4px;
+        }
+    }
+
+    &__muted {
+        color: #94a3b8;
+        font-size: 0.85rem;
+    }
+
+    &__table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+
+        th,
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid
+                rgb(148 163 184 / 18%);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: 500;
+        }
+    }
+
+    &__table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    &__facts {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 4px 12px;
+        margin: 0 0 8px;
+        font-size: 0.85rem;
+
+        dt {
+            color: #94a3b8;
+        }
+
+        dd {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+}

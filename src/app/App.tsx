@@ -2,10 +2,12 @@ import { lazy, Suspense } from 'react';
 import React from 'react';
 import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom';
 import { cleanupUrl, handleOAuthCallback } from '@/external/deriv-core';
+import { setAccountType } from '@/external/deriv-core/auth/storage';
 import ChunkLoader from '@/components/loader/chunk-loader';
 import LocalStorageSyncWrapper from '@/components/localStorage-sync-wrapper';
 import RoutePromptDialog from '@/components/route-prompt-dialog';
 import { useAccountSwitching } from '@/hooks/useAccountSwitching';
+import { publishUnder7AuthorizationEvent } from '@/services/under7-authorization-events';
 import { useLanguageFromURL } from '@/hooks/useLanguageFromURL';
 import { StoreProvider } from '@/hooks/useStore';
 import { isPreviewMode, PREVIEW_BASE_PATH } from '@/utils/is-preview-mode';
@@ -16,6 +18,7 @@ import './app-root.scss';
 
 const Layout = lazy(() => import('../components/layout'));
 const AppRoot = lazy(() => import('./app-root'));
+const AiLabUnder7Page = lazy(() => import('../pages/ai-lab-under7'));
 
 /**
  * Component wrapper to handle language URL parameter
@@ -58,6 +61,7 @@ const router = createBrowserRouter(
             <Route index element={<AppRoot />} />
             {/* App Builder embeds the template at /preview — render the same app shell */}
             <Route path='preview' element={<AppRoot />} />
+            <Route path='ai-lab/under7' element={<AiLabUnder7Page />} />
         </Route>
     ),
     { basename: routerBasename }
@@ -93,10 +97,13 @@ function App() {
                 if (accounts && accounts.length > 0) {
                     DerivWSAccountsService.storeAccounts(accounts);
                     const firstAccount = accounts[0];
+                    if (localStorage.getItem('active_loginid') !== firstAccount.account_id) {
+                        publishUnder7AuthorizationEvent('SELECTED_ACCOUNT_CHANGED');
+                    }
                     localStorage.setItem('active_loginid', firstAccount.account_id);
                     const isDemo =
                         firstAccount.account_id.startsWith('VRT') || firstAccount.account_id.startsWith('VRTC');
-                    localStorage.setItem('account_type', isDemo ? 'demo' : 'real');
+                    setAccountType(isDemo ? 'demo' : 'real');
 
                     const { api_base } = await import('@/external/bot-skeleton');
                     await api_base.init(true);

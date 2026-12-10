@@ -1,6 +1,7 @@
 // connection-status-stream.ts (This will manage our observable stream)
 import { BehaviorSubject } from 'rxjs';
 import { TAuthData } from '@/types/api-types';
+import { publishUnder7AuthorizationEvent } from '@/services/under7-authorization-events';
 
 export enum CONNECTION_STATUS {
     OPENED = 'opened',
@@ -22,6 +23,11 @@ export const setConnectionStatus = (status: CONNECTION_STATUS) => {
 
 // Set the authorized status
 export const setIsAuthorized = (isAuthorized: boolean) => {
+    if (isAuthorized$.getValue() !== isAuthorized) {
+        publishUnder7AuthorizationEvent(
+            isAuthorized ? 'AUTHORIZATION_GRANTED' : 'AUTHORIZATION_REVOKED',
+        );
+    }
     isAuthorized$.next(isAuthorized);
 };
 
@@ -32,12 +38,21 @@ export const setIsAuthorizing = (isAuthorizing: boolean) => {
 
 // Set the account list
 export const setAccountList = (accountList: TAuthData['account_list']) => {
+    publishUnder7AuthorizationEvent('ACCOUNT_LIST_REPLACED');
     account_list$.next(accountList);
 };
 
 // Set the auth data
 export const setAuthData = (authData: TAuthData | null) => {
+    const previousLoginid = authData$.getValue()?.loginid ?? null;
+    const nextLoginid = authData?.loginid ?? null;
+    if (previousLoginid !== nextLoginid) {
+        publishUnder7AuthorizationEvent('AUTHENTICATED_IDENTITY_CHANGED');
+    }
     if (authData?.loginid) {
+        if (localStorage.getItem('active_loginid') !== authData.loginid) {
+            publishUnder7AuthorizationEvent('SELECTED_ACCOUNT_CHANGED');
+        }
         localStorage.setItem('active_loginid', authData.loginid);
     }
     authData$.next(authData);

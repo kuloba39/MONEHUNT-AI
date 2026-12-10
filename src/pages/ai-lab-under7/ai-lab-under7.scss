@@ -1,0 +1,41 @@
+.ai-lab-under7 {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        p {
+            max-width: 720px;
+            margin: 0;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+    }
+
+    &__badge {
+        padding: 6px 12px;
+        border: 1px solid rgb(245 158 11 / 50%);
+        border-radius: 999px;
+        background: rgb(245 158 11 / 12%);
+        color: #fcd34d;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+    }
+}

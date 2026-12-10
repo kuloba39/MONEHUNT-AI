@@ -18,6 +18,7 @@ import {
 } from '../external/bot-skeleton/services/api/observables/connection-status-stream';
 import type { TAuthData } from '../types/api-types';
 import type RootStore from './root-store';
+import { publishUnder7AuthorizationEvent } from '@/services/under7-authorization-events';
 
 export default class ClientStore {
     loginid = '';
@@ -53,6 +54,10 @@ export default class ClientStore {
             this.setLoginId(data.current_account.loginid);
             this.setCurrency(data.current_account.currency);
             this.setIsLoggedIn(true);
+            if (localStorage.getItem('active_loginid') !== data.current_account.loginid) {
+                publishUnder7AuthorizationEvent('AUTHENTICATED_IDENTITY_CHANGED');
+                publishUnder7AuthorizationEvent('SELECTED_ACCOUNT_CHANGED');
+            }
             localStorage.setItem('active_loginid', data.current_account.loginid);
 
             // Store the login ID used for WebSocket connection
@@ -193,10 +198,14 @@ export default class ClientStore {
     };
 
     setLoginId = (loginid: string) => {
+        if (this.loginid !== loginid) {
+            publishUnder7AuthorizationEvent('AUTHENTICATED_IDENTITY_CHANGED');
+        }
         this.loginid = loginid;
     };
 
     setAccountList = (account_list?: TAuthData['account_list']) => {
+        publishUnder7AuthorizationEvent('ACCOUNT_LIST_REPLACED');
         this.accounts = {};
         account_list?.forEach(account => {
             this.accounts[account.loginid] = account;
@@ -243,6 +252,7 @@ export default class ClientStore {
      */
 
     logout = async () => {
+        publishUnder7AuthorizationEvent('LOGOUT');
         if (localStorage.getItem('active_loginid')) {
             // Clear DerivAPI singleton instance and close WebSocket
             const { clearDerivApiInstance } = await import('@/external/bot-skeleton/services/api/appId');
@@ -254,8 +264,11 @@ export default class ClientStore {
             DerivWSAccountsService.clearCache();
 
             // Clear OAuth token via vendored deriv-core
-            const { clearAuthInfo } = await import('@/external/deriv-core');
-            clearAuthInfo();
+            const {
+                clearAllAuthData: clearCanonicalAuthData,
+                clearAccountType,
+            } = await import('@/external/deriv-core/auth/storage');
+            clearCanonicalAuthData();
 
             // Reset all the states
             this.account_list = [];
@@ -271,7 +284,7 @@ export default class ClientStore {
             localStorage.removeItem('accountsList');
             localStorage.removeItem('authToken');
             localStorage.removeItem('clientAccounts');
-            localStorage.removeItem('account_type');
+            clearAccountType();
 
             // Clear sessionStorage
             sessionStorage.clear();
@@ -282,6 +295,7 @@ export default class ClientStore {
             // Reset observables
             setIsAuthorized(false);
             setAccountList([]);
+            publishUnder7AuthorizationEvent('AUTHENTICATED_IDENTITY_CHANGED');
             setAuthData(null);
 
             this.setIsLoggingOut(false);
@@ -364,6 +378,7 @@ export default class ClientStore {
         if (this.is_regenerating) return;
 
         this.is_regenerating = true;
+        publishUnder7AuthorizationEvent('AUTHORIZATION_REVOKED');
         this.setIsAccountRegenerating(true);
 
         try {
@@ -376,6 +391,7 @@ export default class ClientStore {
 
                 // Clear accounts cache but keep stored accounts for reuse
                 const { DerivWSAccountsService } = await import('@/services/derivws-accounts.service');
+                const { clearAccountType } = await import('@/external/deriv-core/auth/storage');
                 DerivWSAccountsService.clearCache();
 
                 this.account_list = [];
@@ -391,11 +407,12 @@ export default class ClientStore {
                 localStorage.removeItem('accountsList');
                 localStorage.removeItem('authToken');
                 localStorage.removeItem('clientAccounts');
-                localStorage.removeItem('account_type'); // Clear account type on logout
+                clearAccountType();
                 removeCookies('client_information');
 
                 setIsAuthorized(false);
                 setAccountList([]);
+                publishUnder7AuthorizationEvent('AUTHENTICATED_IDENTITY_CHANGED');
                 setAuthData(null);
 
                 this.setIsLoggingOut(false);

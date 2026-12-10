@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { crypto_currencies_display_order, fiat_currencies_display_order } from '@/components/shared';
 import { TAuthData } from '@/types/api-types';
+import { publishUnder7AuthorizationEvent } from '@/services/under7-authorization-events';
 
 /**
  * Custom hook to handle account switching via URL parameter
@@ -38,6 +39,10 @@ export const useAccountSwitching = () => {
             const parsed_client_accounts = JSON.parse(client_accounts) as TAuthData['account_list'];
 
             const updateLocalStorage = (token: string, loginid: string) => {
+                publishUnder7AuthorizationEvent('AUTH_SESSION_REPLACED');
+                if (localStorage.getItem('active_loginid') !== loginid) {
+                    publishUnder7AuthorizationEvent('SELECTED_ACCOUNT_CHANGED');
+                }
                 localStorage.setItem('authToken', token);
                 localStorage.setItem('active_loginid', loginid);
             };

@@ -1,5 +1,6 @@
 import { isProduction } from '@/components/shared';
 import brandConfig from '../../brand.config.json';
+import { publishUnder7AuthorizationEvent } from './under7-authorization-events';
 
 /**
  * Account information from derivatives/accounts endpoint
@@ -11,6 +12,7 @@ export interface DerivAccount {
     group: string;
     status: string;
     account_type: 'demo' | 'real';
+    is_virtual?: 0 | 1;
 }
 
 /**
@@ -19,6 +21,22 @@ export interface DerivAccount {
 interface AccountsResponse {
     data: DerivAccount[];
 }
+
+const isDirectDerivAccount = (value: unknown): value is DerivAccount => {
+    if (value === null || typeof value !== 'object') return false;
+
+    const account = value as Record<string, unknown>;
+
+    return (
+        typeof account.account_id === 'string' &&
+        account.account_id.length > 0 &&
+        typeof account.balance === 'string' &&
+        typeof account.currency === 'string' &&
+        typeof account.group === 'string' &&
+        typeof account.status === 'string' &&
+        (account.account_type === 'demo' || account.account_type === 'real')
+    );
+};
 
 /**
  * OTP response data (nested JSON string)
@@ -73,6 +91,7 @@ export class DerivWSAccountsService {
      * @param accounts Array of DerivAccount objects
      */
     static storeAccounts(accounts: DerivAccount[]): void {
+        publishUnder7AuthorizationEvent('ACCOUNT_LIST_REPLACED');
         sessionStorage.setItem('deriv_accounts', JSON.stringify(accounts));
     }
 
@@ -109,6 +128,7 @@ export class DerivWSAccountsService {
      * Clears stored accounts from sessionStorage
      */
     static clearStoredAccounts(): void {
+        publishUnder7AuthorizationEvent('ACCOUNT_LIST_REPLACED');
         sessionStorage.removeItem('deriv_accounts');
     }
 
@@ -170,6 +190,52 @@ export class DerivWSAccountsService {
         })();
 
         return this.accountsFetchPromise;
+    }
+
+    /**
+     * Fetches direct account metadata for Under7 verification.
+     *
+     * This intentionally bypasses the normal cache and storage contract. The
+     * caller owns session binding and the returned records contain no token.
+     */
+    static async fetchFreshAccountsForUnder7(
+        accessToken: string,
+        signal?: AbortSignal,
+    ): Promise<DerivAccount[]> {
+        const baseURL = this.getDerivWSBaseURL();
+        const optionsDir = brandConfig.platform.derivws.directories.options;
+        const endpoint = `${baseURL}${optionsDir}accounts`;
+        const response = await fetch(endpoint, {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+            signal,
+        });
+
+        if (!response.ok) {
+            throw new Error(`Fresh account verification request failed: ${response.status}`);
+        }
+
+        const payload: unknown = await response.json();
+        const data =
+            payload !== null && typeof payload === 'object'
+                ? (payload as Record<string, unknown>).data
+                : undefined;
+
+        if (
+            !Array.isArray(data) ||
+            !data.every(
+                value =>
+                    isDirectDerivAccount(value) &&
+                    ((value as DerivAccount).is_virtual === 0 ||
+                        (value as DerivAccount).is_virtual === 1),
+            )
+        ) {
+            throw new Error('Fresh account verification response was malformed.');
+        }
+
+        return data.map(account => ({ ...account }));
     }
 
     /**

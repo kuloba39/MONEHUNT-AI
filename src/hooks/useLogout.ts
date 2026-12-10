@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { clearAuthInfo } from '@/external/deriv-core';
+import { clearAllAuthData } from '@/external/deriv-core/auth/storage';
 import { useStore } from '@/hooks/useStore';
 import { ErrorLogger } from '@/utils/error-logger';
 
@@ -15,6 +15,9 @@ export const useLogout = () => {
         try {
             // Call the client store logout method which clears all storage
             await client?.logout();
+            // Canonical cleanup must not depend on a client instance or on
+            // active_loginid being present when client.logout() runs.
+            clearAllAuthData();
             // Analytics.reset() removed - Analytics package has been removed from the project
             // See migrate-docs/MONITORING_PACKAGES.md for re-enabling analytics if needed
         } catch (error) {
@@ -22,15 +25,8 @@ export const useLogout = () => {
             // If logout fails, clear only auth-related storage keys
             // This preserves user preferences (theme, language, etc.) while ensuring auth data is cleared
             try {
-                // Clear auth token via vendored deriv-core
-                clearAuthInfo();
-
-                // Clear auth-related localStorage items
-                localStorage.removeItem('active_loginid');
-                localStorage.removeItem('authToken');
-                localStorage.removeItem('accountsList');
-                localStorage.removeItem('clientAccounts');
-                localStorage.removeItem('account_type');
+                // Clear auth token and legacy auth keys via the canonical owner.
+                clearAllAuthData();
             } catch (storageError) {
                 ErrorLogger.error('Logout', 'Failed to clear auth storage', storageError);
                 // Last resort: if targeted clearing fails, clear all storage

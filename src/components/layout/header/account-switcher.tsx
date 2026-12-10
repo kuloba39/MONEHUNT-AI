@@ -11,6 +11,7 @@ import { Localize } from '@deriv-com/translations';
 import { TAccountSwitcher } from './common/types';
 import AccountInfoWrapper from './account-info-wrapper';
 import './account-switcher.scss';
+import { publishUnder7AuthorizationEvent } from '@/services/under7-authorization-events';
 
 const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -45,6 +46,9 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
 
     const handleAccountSelect = useCallback(
         (loginid: string) => {
+            if (localStorage.getItem('active_loginid') !== loginid) {
+                publishUnder7AuthorizationEvent('SELECTED_ACCOUNT_CHANGED');
+            }
             localStorage.setItem('active_loginid', loginid);
             client?.checkAndRegenerateWebSocket();
             setIsOpen(false);

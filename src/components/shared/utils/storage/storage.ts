@@ -205,7 +205,11 @@ CookieStorage.prototype = {
 };
 
 export const removeCookies = (...cookie_names: string[]) => {
-    const domains = [`.${document.domain.split('.').slice(-2).join('.')}`, `.${document.domain}`];
+    // `document.domain` is undefined in some test/browser contexts (for
+    // example jsdom). Fall back to the current hostname so the same
+    // domain/path variants are still cleared.
+    const hostname = document.domain || window.location.hostname;
+    const domains = [`.${hostname.split('.').slice(-2).join('.')}`, `.${hostname}`];
 
     let parent_path = window.location.pathname.split('/', 2)[1];
     if (parent_path !== '') {

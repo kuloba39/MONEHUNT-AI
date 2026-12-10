@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { clearAuthInfo } from '@/external/deriv-core';
+import { clearAllAuthData } from '@/external/deriv-core/auth/storage';
 import { observer as globalObserver } from '@/external/bot-skeleton/utils/observer';
 import { ErrorLogger } from '@/utils/error-logger';
+import { publishUnder7AuthorizationEvent } from '@/services/under7-authorization-events';
 
 /**
  * Hook to handle invalid token events by clearing auth data and redirecting to OAuth login
@@ -15,12 +16,9 @@ import { ErrorLogger } from '@/utils/error-logger';
 export const useInvalidTokenHandler = (): { unregisterHandler: () => void } => {
     const handleInvalidToken = async () => {
         try {
-            // Clear invalid auth token via vendored deriv-core
-            clearAuthInfo();
-            localStorage.removeItem('active_loginid');
-            localStorage.removeItem('authToken');
-            localStorage.removeItem('accountsList');
-            localStorage.removeItem('clientAccounts');
+            publishUnder7AuthorizationEvent('INVALID_TOKEN');
+            // Clear invalid auth token and legacy auth keys via the canonical owner.
+            clearAllAuthData();
 
             // Clear sessionStorage completely to remove any stale auth data
             sessionStorage.clear();

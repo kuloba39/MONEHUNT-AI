@@ -4,6 +4,7 @@ import { getAccountId, getAccountType, isDemoAccount, removeUrlParameter } from 
 /* [/AI] */
 import CommonStore from '@/stores/common-store';
 import { DerivWSAccountsService } from '@/services/derivws-accounts.service';
+import { clearAllAuthData, setAccountType } from '@/external/deriv-core/auth/storage';
 import { TAuthData } from '@/types/api-types';
 import { clearAuthData } from '@/utils/auth-utils';
 import { handleBackendError, isBackendError } from '@/utils/error-handler';
@@ -21,6 +22,7 @@ import {
 import ApiHelpers from './api-helpers';
 import { generateDerivApiInstance, V2GetActiveAccountId } from './appId';
 import chart_api from './chart-api';
+import { publishUnder7AuthorizationEvent } from '@/services/under7-authorization-events';
 
 type CurrentSubscription = {
     id: string;
@@ -104,12 +106,17 @@ class APIBase {
         const accountType = urlParams.get('account_type');
 
         if (account_id) {
+            if (localStorage.getItem('active_loginid') !== account_id) {
+                publishUnder7AuthorizationEvent('SELECTED_ACCOUNT_CHANGED');
+            }
             localStorage.setItem('active_loginid', account_id);
             // Remove account_id from URL after storing
             removeUrlParameter('account_id');
         }
         if (accountType) {
-            localStorage.setItem('account_type', accountType);
+            if (accountType === 'demo' || accountType === 'real') {
+                setAccountType(accountType);
+            }
             // Remove account_type from URL after storing
             removeUrlParameter('account_type');
         }
@@ -127,11 +134,12 @@ class APIBase {
                         // Use the first account as default
                         const accountId = accounts[0].account_id as string;
                         activeAccountId = accountId;
+                        publishUnder7AuthorizationEvent('SELECTED_ACCOUNT_CHANGED');
                         localStorage.setItem('active_loginid', accountId);
 
                         // Set account type based on account_id prefix
                         const isDemo = accountId.startsWith('VRT') || accountId.startsWith('VRTC');
-                        localStorage.setItem('account_type', isDemo ? 'demo' : 'real');
+                        setAccountType(isDemo ? 'demo' : 'real');
                     }
                 }
             } catch (error) {
@@ -237,15 +245,13 @@ class APIBase {
                 this.reconnection_attempts = 0;
 
                 // Properly handle logout through the API
+                publishUnder7AuthorizationEvent('LOGOUT');
                 setIsAuthorized(false);
                 setAccountList([]);
                 setAuthData(null);
 
-                // Clear necessary storage items
-                localStorage.removeItem('active_loginid');
-                localStorage.removeItem('account_type');
-                localStorage.removeItem('accountsList');
-                localStorage.removeItem('clientAccounts');
+                // Clear canonical credentials plus legacy session keys.
+                clearAllAuthData();
             }
 
             this.init(true);
@@ -321,9 +327,9 @@ class APIBase {
             const isDemo = isDemoAccount(loginid);
 
             if (isDemo) {
-                localStorage.setItem('account_type', 'demo');
+                setAccountType('demo');
             } else {
-                localStorage.setItem('account_type', 'real');
+                setAccountType('real');
             }
 
             globalObserver.emit('api.authorize', {
@@ -348,6 +354,9 @@ class APIBase {
             localStorage.setItem('client.country', balance?.country);
 
             if (balance?.loginid) {
+                if (localStorage.getItem('active_loginid') !== balance.loginid) {
+                    publishUnder7AuthorizationEvent('SELECTED_ACCOUNT_CHANGED');
+                }
                 localStorage.setItem('active_loginid', balance.loginid);
             }
 

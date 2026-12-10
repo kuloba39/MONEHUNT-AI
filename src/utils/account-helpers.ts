@@ -1,5 +1,6 @@
 // Account and device utility functions
 // Moved from src/analytics/utils.ts during analytics cleanup
+import { publishUnder7AuthorizationEvent } from '@/services/under7-authorization-events';
 
 export const MAX_MOBILE_WIDTH = 926;
 export const ACCOUNT_TYPE_KEY = 'account_type';
@@ -65,6 +66,9 @@ export const getAccountId = (): string | null => {
 
     if (accountIdFromUrl) {
         // Store account ID in localStorage for future use
+        if (localStorage.getItem('active_loginid') !== accountIdFromUrl) {
+            publishUnder7AuthorizationEvent('SELECTED_ACCOUNT_CHANGED');
+        }
         localStorage.setItem('active_loginid', accountIdFromUrl);
         // Remove from URL after storing
         removeUrlParameter('account_id');

@@ -6,6 +6,7 @@ import {
   clearAllAuthData,
 } from './storage';
 import { getApiBaseUrl } from '../config/urls';
+import { publishUnder7AuthorizationEvent } from '../../../services/under7-authorization-events';
 
 /**
  * Fetch the list of trading accounts for the authenticated user.
@@ -68,5 +69,6 @@ export async function getWebSocketOTP(
  * Caller is responsible for closing any open WebSocket connections and resetting UI.
  */
 export function logout(): void {
+  publishUnder7AuthorizationEvent('LOGOUT');
   clearAllAuthData();
 }
