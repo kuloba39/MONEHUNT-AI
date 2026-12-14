@@ -244,20 +244,57 @@ describe('Transport Layer', () => {
     });
 
     describe('unsubscribeAll', () => {
-        it('should unsubscribe from all ticks by default', () => {
+        it('should only unsubscribe locally owned subscriptions', async () => {
+            const messageSubscription = { unsubscribe: jest.fn() };
+            mockApi.onMessage.mockReturnValue({ subscribe: jest.fn().mockReturnValue(messageSubscription) });
+            mockApi.send.mockResolvedValue({ subscription: { id: 'owned-sub' } });
             const transport = createTransport();
 
+            const ownedId = transport.subscribe({ ticks: 'R_50', subscribe: 1 }, jest.fn());
+            await Promise.resolve();
+            await Promise.resolve();
             transport.unsubscribeAll();
 
-            expect(mockApi.forgetAll).toHaveBeenCalledWith('ticks');
+            expect(mockApi.forget).toHaveBeenCalledWith('owned-sub');
+            expect(mockApi.forgetAll).not.toHaveBeenCalled();
+            expect(messageSubscription.unsubscribe).toHaveBeenCalled();
+            expect(ownedId).toBeDefined();
         });
 
-        it('should unsubscribe from specific message type', () => {
+        it('should unsubscribe only locally owned subscriptions of a specific type', async () => {
+            const messageSubscription = { unsubscribe: jest.fn() };
+            mockApi.onMessage.mockReturnValue({ subscribe: jest.fn().mockReturnValue(messageSubscription) });
+            mockApi.send.mockResolvedValue({ subscription: { id: 'owned-candle' } });
             const transport = createTransport();
 
+            transport.subscribe({ ohlc: 'R_50', subscribe: 1 }, jest.fn());
+            await Promise.resolve();
+            await Promise.resolve();
             transport.unsubscribeAll('candles');
 
-            expect(mockApi.forgetAll).toHaveBeenCalledWith('candles');
+            expect(mockApi.forget).toHaveBeenCalledWith('owned-candle');
+            expect(mockApi.forgetAll).not.toHaveBeenCalled();
+        });
+
+        it('should forget a locally owned subscription when cleanup precedes its response', async () => {
+            let resolveSubscribe: (response: any) => void = () => {};
+            const messageSubscription = { unsubscribe: jest.fn() };
+            mockApi.onMessage.mockReturnValue({ subscribe: jest.fn().mockReturnValue(messageSubscription) });
+            mockApi.send.mockReturnValue(
+                new Promise(resolve => {
+                    resolveSubscribe = resolve;
+                })
+            );
+
+            const transport = createTransport();
+            const id = transport.subscribe({ ticks: 'R_50', subscribe: 1 }, jest.fn());
+            transport.unsubscribe(id);
+            resolveSubscribe({ subscription: { id: 'late-owned-sub' } });
+            await Promise.resolve();
+
+            expect(mockApi.forget).toHaveBeenCalledWith('late-owned-sub');
+            expect(messageSubscription.unsubscribe).toHaveBeenCalled();
+            expect(mockApi.forgetAll).not.toHaveBeenCalled();
         });
 
         it('should handle unsubscribeAll when API not available', () => {

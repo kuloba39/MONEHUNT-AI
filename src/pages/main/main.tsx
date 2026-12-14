@@ -98,6 +98,7 @@ const AppWrapper = observer(() => {
     const navigate = useNavigate();
     const [left_tab_shadow, setLeftTabShadow] = useState<boolean>(false);
     const [right_tab_shadow, setRightTabShadow] = useState<boolean>(false);
+    const [sync_loaded_bot_market, setSyncLoadedBotMarket] = useState(false);
 
     // Trade type modal state
     const [tradeTypeModalState, setTradeTypeModalState] = useState(getModalState());
@@ -485,16 +486,20 @@ const AppWrapper = observer(() => {
 </div>
 
 
-{/* D CIRCLES ANALYSIS */}
+{/* ANALYSIS TOOL */}
 <div
     label={
         <>
-            📊 D Circles
+            Analysis Tool
         </>
     }
     id='id-analysis'
 >
-    <Analysis />
+    <Analysis
+        syncLoadedBotMarketEnabled={sync_loaded_bot_market}
+        onSyncLoadedBotMarketChange={setSyncLoadedBotMarket}
+        isPreviewMode={is_preview_mode}
+    />
 </div>
 {/* COPY TRADING */}
 <div

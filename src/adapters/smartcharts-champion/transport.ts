@@ -51,19 +51,9 @@ export function createTransport(): TTransport {
             const messageSubscription = chart_api.api.onMessage()?.subscribe(({ data }: { data: any }) => {
                 const subscriptionId = data?.subscription?.id;
 
-                // Check if this message belongs to our subscription
                 const storedSub = subscriptions.get(tempId);
-                if (storedSub && subscriptionId) {
-                    // Update the subscription with the real ID
-                    if (!storedSub.realSubscriptionId) {
-                        storedSub.realSubscriptionId = subscriptionId;
-                        subscriptions.set(tempId, storedSub);
-                    }
-
-                    // Forward the message if it matches our subscription
-                    if (subscriptionId === storedSub.realSubscriptionId) {
-                        callback(data);
-                    }
+                if (storedSub && subscriptionId && subscriptionId === storedSub.realSubscriptionId) {
+                    callback(data);
                 }
             });
 
@@ -82,17 +72,20 @@ export function createTransport(): TTransport {
                     const subscriptionId = response?.subscription?.id;
 
                     if (subscriptionId) {
-                        // Update stored subscription with real ID
                         const storedSub = subscriptions.get(tempId);
-                        if (storedSub) {
-                            storedSub.realSubscriptionId = subscriptionId;
-                            subscriptions.set(tempId, storedSub);
+                        if (!storedSub) return;
+                        storedSub.realSubscriptionId = subscriptionId;
+                        if (storedSub.unsubscribeRequested) {
+                            chart_api.api?.forget(subscriptionId);
+                            subscriptions.delete(tempId);
+                            return;
                         }
-
-                        // Call callback with initial response
                         callback(response);
                     } else {
                         logger.error('No subscription ID in response:', response);
+                        const storedSub = subscriptions.get(tempId);
+                        storedSub?.messageSubscription?.unsubscribe();
+                        subscriptions.delete(tempId);
                     }
                 })
                 .catch((error: any) => {
@@ -124,10 +117,11 @@ export function createTransport(): TTransport {
                 // Send forget request to server using the real subscription ID
                 if (chart_api.api && subscription.realSubscriptionId) {
                     chart_api.api.forget(subscription.realSubscriptionId);
+                    subscriptions.delete(subscriptionId);
+                } else {
+                    // Keep the pending entry until the subscribe response supplies its ID.
+                    subscription.unsubscribeRequested = true;
                 }
-
-                // Clean up local storage
-                subscriptions.delete(subscriptionId);
             } else {
                 logger.warn('No subscription found for ID:', subscriptionId);
             }
@@ -138,17 +132,18 @@ export function createTransport(): TTransport {
          * @param msgType - Message type to unsubscribe from (optional)
          */
         unsubscribeAll(msgType?: string): void {
-            if (chart_api.api) {
-                if (msgType) {
-                    chart_api.api.forgetAll(msgType);
-                } else {
-                    // Forget all ticks by default
-                    chart_api.api.forgetAll('ticks');
+            [...subscriptions.entries()].forEach(([id, subscription]) => {
+                const requestType = subscription.request?.ticks
+                    ? 'ticks'
+                    : subscription.request?.ticks_history
+                      ? 'ticks'
+                      : subscription.request?.ohlc
+                        ? 'candles'
+                        : undefined;
+                if (!msgType || requestType === msgType) {
+                    this.unsubscribe(id);
                 }
-            }
-
-            // Clean up local subscriptions
-            subscriptions.clear();
+            });
         },
     };
 }

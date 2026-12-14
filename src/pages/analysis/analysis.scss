@@ -642,3 +642,419 @@
     color:#18c7a0;
 
 }
+/* ANALYSIS TOOL CONTROLS */
+
+.analysis-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 15px;
+}
+
+.analysis-controls .market-box {
+    flex: 1 1 260px;
+    margin-top: 15px;
+}
+
+.analysis-sync-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 0 16px !important;
+    padding: 10px 14px;
+    color: #e6edf3 !important;
+    background: #080b10;
+    border: 1px solid #303846;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+.analysis-sync-toggle input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #18c7a0;
+    cursor: pointer;
+}
+
+.analysis-sync-toggle__state {
+    min-width: 28px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #18c7a0;
+}
+
+.analysis-sync-message {
+    display: block;
+    margin-top: 10px;
+    color: #eab308;
+}
+
+.tick-count-box {
+    flex: 1 1 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 15px;
+    padding: 20px;
+    background: #11161d;
+    border: 1px solid #202832;
+    border-radius: 16px;
+}
+
+.tick-count-box label {
+    color: #8b98a8;
+    font-size: 14px;
+}
+
+.analysis-page .tick-count-box input {
+    width: 100%;
+    max-width: 220px;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    color: #e6edf3;
+    background: #080b10;
+    border: 1px solid #303846;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.tick-count-box small {
+    color: #8b98a8;
+    font-size: 11px;
+}
+
+.timestamp-info strong {
+    display: block;
+    margin-top: 8px;
+    color: #e6edf3;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* RECENT DIGIT TIMESTAMPS */
+
+.history span {
+    width: 64px;
+    min-height: 48px;
+    height: auto;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 2px;
+    box-sizing: border-box;
+}
+
+.history span small {
+    color: #8b98a8;
+    font-size: 9px;
+    font-weight: 500;
+}
+
+@media(max-width:700px) {
+    .analysis-controls {
+        flex-direction: column;
+    }
+
+    .analysis-controls .market-box,
+    .tick-count-box {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .timestamp-info strong {
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   ANALYSIS TOOL - LAYOUT REFINEMENT
+   Layout only: preserve existing functionality
+========================================= */
+
+.analysis-page {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 24px 28px 36px;
+}
+
+.analysis-page *,
+.analysis-page *::before,
+.analysis-page *::after {
+    box-sizing: border-box;
+}
+
+.analysis-page h1 {
+    margin: 0 0 22px;
+    font-size: 30px;
+}
+
+/* STATUS INFORMATION GRID */
+
+.top-info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.top-info > div {
+    min-width: 0;
+    min-height: 105px;
+    margin: 0;
+    padding: 17px 19px;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.top-info > div:nth-child(2) {
+    grid-column: span 2;
+}
+
+.last-tick-content {
+    width: 100%;
+    margin-top: 7px;
+}
+
+.quote-box {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
+.timestamp-info strong {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* MARKET AND TICK WINDOW CONTROLS */
+
+.analysis-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 20px;
+}
+
+.analysis-controls .market-box,
+.analysis-controls .tick-count-box {
+    width: 100%;
+    min-width: 0;
+    min-height: 112px;
+    margin: 0;
+    padding: 18px 20px;
+}
+
+.analysis-controls .market-box select {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* COMPACT ANALYSIS TICK SUMMARY */
+
+.d-hub {
+    justify-content: flex-start;
+    margin: 0 0 18px;
+}
+
+.hub-circle {
+    width: auto;
+    height: auto;
+    min-height: 64px;
+    padding: 10px 20px;
+    border-radius: 14px;
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 12px;
+    align-items: center;
+    justify-content: start;
+    box-shadow: none;
+}
+
+.hub-letter {
+    display: none;
+}
+
+.hub-circle strong {
+    margin: 0;
+    font-size: 25px;
+}
+
+.hub-circle small {
+    grid-column: 2;
+    font-size: 10px;
+}
+
+/* TEN-DIGIT ANALYSIS GRID */
+
+.analysis-page .circles {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.analysis-page .circle {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    min-width: 0;
+    border-radius: 50%;
+}
+
+/* RECENT DIGIT HISTORY */
+
+.analysis-page h2 {
+    margin: 28px 0 14px;
+}
+
+.analysis-page .history {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 10px;
+    width: 100%;
+    margin-top: 0;
+}
+
+.analysis-page .history span {
+    width: 100%;
+    min-width: 0;
+    min-height: 58px;
+    height: auto;
+    padding: 7px 3px;
+    border-radius: 12px;
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+    .top-info {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .top-info > div:nth-child(2) {
+        grid-column: span 1;
+    }
+
+    .analysis-page .circles {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .analysis-page {
+        padding: 16px 12px 28px;
+    }
+
+    .analysis-page h1 {
+        font-size: 25px;
+        margin-bottom: 17px;
+    }
+
+    .top-info,
+    .analysis-controls {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .top-info > div,
+    .top-info > div:nth-child(2) {
+        grid-column: auto;
+        min-height: 80px;
+        padding: 14px;
+    }
+
+    .last-tick-content {
+        gap: 9px;
+    }
+
+    .quote-box {
+        padding: 10px;
+    }
+
+    .digit-box {
+        width: 70px;
+    }
+
+    .analysis-controls .market-box,
+    .analysis-controls .tick-count-box {
+        min-height: 90px;
+        padding: 15px;
+    }
+
+    .analysis-page .circles {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .analysis-page .circle {
+        max-width: none;
+    }
+
+    .analysis-page .digit {
+        font-size: 23px;
+    }
+
+    .analysis-page .count {
+        font-size: 12px;
+    }
+
+    .analysis-page .percent {
+        font-size: 10px;
+    }
+
+    .analysis-page .history {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
+    }
+}
+
+
+/* LAST TICK BAR - BESIDE ANALYSIS TICK COUNTER */
+.analysis-page .d-hub {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.analysis-page .last-tick-bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    min-width: 260px;
+    min-height: 64px;
+    padding: 10px 18px;
+    border-radius: 14px;
+    background: #111f35;
+    border: 1px solid rgba(75, 130, 190, 0.25);
+    color: #aebed2;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.analysis-page .last-tick-bar .last-tick-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 0;
+}
+
+.analysis-page .last-tick-bar .quote-box,
+.analysis-page .last-tick-bar .digit-box {
+    min-width: 75px;
+}
+
+@media (max-width: 600px) {
+    .analysis-page .last-tick-bar {
+        width: 100%;
+        min-width: 0;
+    }
+}
