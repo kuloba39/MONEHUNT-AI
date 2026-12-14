@@ -23,6 +23,7 @@ export default class ClientStore {
     loginid = '';
     account_list: TAuthData['account_list'] = [];
     balance = '0';
+    balance_loginid = '';
     currency = 'AUD';
     is_logged_in = false;
     is_account_regenerating = false;
@@ -59,7 +60,7 @@ export default class ClientStore {
             this.setWebSocketLoginId(data.current_account.loginid);
 
             if (typeof data.current_account.balance === 'number') {
-                this.setBalance(data.current_account.balance.toString());
+                this.setBalance(data.current_account.balance.toString(), data.current_account.loginid);
             }
         }
     };
@@ -92,6 +93,7 @@ export default class ClientStore {
 
             all_accounts_balance: observable,
             balance: observable,
+            balance_loginid: observable,
             currency: observable,
 
             is_logged_in: observable,
@@ -204,8 +206,11 @@ export default class ClientStore {
         if (account_list) this.account_list = account_list;
     };
 
-    setBalance = (balance: string) => {
+    setBalance = (balance: string, loginid?: string) => {
         this.balance = balance;
+        if (loginid !== undefined) {
+            this.balance_loginid = loginid;
+        }
     };
 
     setCurrency = (currency: string) => {
@@ -263,6 +268,7 @@ export default class ClientStore {
             this.is_logged_in = false;
             this.loginid = '';
             this.balance = '0';
+            this.balance_loginid = '';
             this.currency = 'USD';
             this.all_accounts_balance = null;
 
@@ -384,6 +390,7 @@ export default class ClientStore {
                 this.setIsLoggedIn(false);
 
                 this.balance = '0';
+                this.balance_loginid = '';
                 this.currency = 'USD';
 
                 this.all_accounts_balance = null;

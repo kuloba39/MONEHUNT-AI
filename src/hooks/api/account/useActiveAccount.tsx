@@ -11,9 +11,11 @@ import { Balance } from '@deriv/api-types';
 const useActiveAccount = ({
     allBalanceData,
     directBalance,
+    directBalanceLoginid,
 }: {
     allBalanceData: Balance | null;
     directBalance?: string;
+    directBalanceLoginid?: string;
 }) => {
     const { accountList, activeLoginid } = useApiBase();
 
@@ -24,6 +26,9 @@ const useActiveAccount = ({
 
     const currentBalanceData = allBalanceData?.accounts?.[activeAccount?.loginid ?? ''];
 
+    const directBalanceBelongsToActiveAccount =
+        !!activeAccount && directBalanceLoginid === activeAccount.loginid;
+
     const modifiedAccount = useMemo(() => {
         if (!activeAccount) return undefined;
 
@@ -32,18 +37,23 @@ const useActiveAccount = ({
 
         return {
             ...activeAccount,
-            balance: currentBalanceData?.balance
-                ? addComma(currentBalanceData.balance.toFixed(getDecimalPlaces(currentBalanceData.currency)))
-                : directBalance
+            balance: directBalanceBelongsToActiveAccount &&
+                    typeof directBalance === 'string' &&
+                    directBalance.trim() !== '' &&
+                    Number.isFinite(Number(directBalance))
                   ? addComma(parseFloat(directBalance).toFixed(getDecimalPlaces(activeAccount.currency)))
-                  : addComma(parseFloat('0').toFixed(getDecimalPlaces(activeAccount.currency))),
+                  : typeof currentBalanceData?.balance === 'number'
+                    ? addComma(currentBalanceData.balance.toFixed(getDecimalPlaces(currentBalanceData.currency)))
+                    : typeof activeAccount.balance === 'number'
+                      ? addComma(activeAccount.balance.toFixed(getDecimalPlaces(activeAccount.currency)))
+                      : addComma(parseFloat('0').toFixed(getDecimalPlaces(activeAccount.currency))),
             currencyLabel: isVirtual ? 'Demo' : activeAccount?.currency,
             icon: <CurrencyIcon currency={activeAccount?.currency?.toLowerCase()} isVirtual={isVirtual} />,
             isVirtual: isVirtual,
             isActive: activeAccount?.loginid === activeLoginid,
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [activeAccount, activeLoginid, allBalanceData, directBalance]);
+    }, [activeAccount, activeLoginid, allBalanceData, directBalance, directBalanceLoginid]);
 
     return {
         /** User's current active account. */

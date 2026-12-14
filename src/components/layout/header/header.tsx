@@ -35,6 +35,7 @@ const AppHeader = observer(() => {
     const { data: activeAccount } = useActiveAccount({
         allBalanceData: client?.all_accounts_balance,
         directBalance: client?.balance,
+        directBalanceLoginid: client?.balance_loginid,
     });
 
     const handleLogout = useLogout();

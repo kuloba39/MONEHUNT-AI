@@ -58,6 +58,7 @@ const router = createBrowserRouter(
             <Route index element={<AppRoot />} />
             {/* App Builder embeds the template at /preview — render the same app shell */}
             <Route path='preview' element={<AppRoot />} />
+            <Route path='callback' element={<AppRoot />} />
         </Route>
     ),
     { basename: routerBasename }
@@ -83,7 +84,7 @@ function App() {
             try {
                 const authInfo = await handleOAuthCallback(window.location.href, {
                     clientId: process.env.NEXT_PUBLIC_DERIV_APP_ID || '',
-                    redirectUri: window.location.origin,
+                    redirectUri: 'https://monehunt.site/callback',
                     scopes: 'trade',
                 });
 
@@ -107,6 +108,15 @@ function App() {
                 console.error('OAuth callback error:', error);
             } finally {
                 cleanupUrl(window.location.origin);
+                // `cleanupUrl` only rewrites the query string, so the app would
+                // otherwise stay on /callback where the header is suppressed.
+                // Leave the callback route so the authenticated header (and its
+                // account balance) is rendered.
+                try {
+                    await router.navigate('/', { replace: true });
+                } catch (navigationError) {
+                    console.error('Failed to leave the OAuth callback route:', navigationError);
+                }
             }
         };
 
