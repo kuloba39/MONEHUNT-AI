@@ -141,6 +141,16 @@
         flex-direction: column;
         overflow: hidden !important;
 
+        > .dc-tabs {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+
+            .dc-tabs__list {
+                z-index: 1;
+            }
+        }
+
         .dc-tabs {
             &__item {
                 overflow: hidden;
