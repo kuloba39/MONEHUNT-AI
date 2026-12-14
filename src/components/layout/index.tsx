@@ -149,7 +149,7 @@ const Layout = observer(() => {
                 'quick-strategy-active': is_quick_strategy_active && !isDesktop,
             })}
         >
-            {!isCallbackPage && <AppHeader isAuthenticating={isAuthenticating || !isInitialAuthCheckComplete} />}
+            <AppHeader isAuthenticating={isAuthenticating || !isInitialAuthCheckComplete} />
             <Body>
                 <Outlet />
             </Body>
