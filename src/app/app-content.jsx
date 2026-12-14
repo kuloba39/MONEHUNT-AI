@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect } from 'react';
+﻿import React, { lazy, Suspense, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { ToastContainer } from 'react-toastify';
 import AuthLoadingWrapper from '@/components/auth-loading-wrapper';
@@ -28,7 +28,7 @@ import '../components/bot-notification/bot-notification.scss';
 
 // App Builder live-preview branding listener. Mounted only in the preview deployment
 // (NEXT_PUBLIC_APP_BUILD === 'true'); the inline check is constant-folded by rsbuild so
-// the import — and all of src/preview/ — is dead-code-eliminated from standalone partner
+// the import Ã¢â‚¬â€ and all of src/preview/ Ã¢â‚¬â€ is dead-code-eliminated from standalone partner
 // builds (where the BFF strips src/preview/ entirely).
 const PreviewBranding =
     process.env.NEXT_PUBLIC_APP_BUILD === 'true' ? lazy(() => import('../preview/preview-branding')) : null;
@@ -55,7 +55,7 @@ const AppContent = observer(() => {
     useEffect(() => {
         if (isPreviewMode()) return;
         if (!process.env.NEXT_PUBLIC_DERIV_APP_ID) {
-            botNotification(localize('Waiting for environment variables to be set…'), undefined, { type: 'warning' });
+            botNotification(localize('Waiting for environment variables to be setÃ¢â‚¬Â¦'), undefined, { type: 'warning' });
         }
     }, []);
 
@@ -179,6 +179,15 @@ const AppContent = observer(() => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [is_api_initialized, client.loginid]);
 
+    React.useEffect(() => {
+        if (!is_loading) {
+            window.__monehuntAppReady = true;
+
+            if (window.__monehuntSplashDone) {
+                document.getElementById('monehunt-splash')?.classList.add('is-hidden');
+            }
+        }
+    }, [is_loading]);
     if (common?.error) return null;
 
     return (
@@ -210,3 +219,4 @@ const AppContent = observer(() => {
 });
 
 export default AppContent;
+
